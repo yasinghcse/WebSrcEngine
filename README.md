@@ -1,4 +1,25 @@
-#Web Search Engine
+# Web Search Engine
+
+## Build and run
+
+Install a JDK 25 and point `JAVA_HOME` to it. The Gradle Wrapper downloads the
+required Gradle version, so a separate Gradle installation is not needed.
+
+```sh
+./gradlew clean build
+```
+
+On Windows, use `gradlew.bat clean build`. The build tests the application in
+Tomcat and produces `build/libs/WebSrcEngine.war`.
+
+To run the application, deploy that WAR to Apache Tomcat 11 running on Java 25.
+For a standard local Tomcat installation, copy it into `$CATALINA_BASE/webapps/`,
+start Tomcat, and open <http://localhost:8080/WebSrcEngine/>. The search index
+is initialized from the crawler data bundled in the WAR; no separate data file
+or crawl is needed.
+
+## Features
+
 This application is built using JAVA, JS, BootStrap and Jquery. 
 The Application consists of below functionalities: 
  1. Web Crawler - which is gathering the string tokens from a URL recursively. Currently, we have limited the scope of URL crawling to be 10,000. But can easily be changed. 
