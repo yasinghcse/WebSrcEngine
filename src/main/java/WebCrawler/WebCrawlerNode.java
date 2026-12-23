@@ -6,6 +6,8 @@ import java.util.Collection;
 import java.util.Stack;
 
 public class WebCrawlerNode implements java.io.Serializable {
+	// Keep the Java 8 crawler snapshot readable.
+	private static final long serialVersionUID = 4752807330660598426L;
 	
 	// Base of the visited node
 	private String baseNodeUrl;

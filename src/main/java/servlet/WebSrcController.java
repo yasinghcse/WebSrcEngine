@@ -1,14 +1,16 @@
 package servlet;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.json.simple.JSONArray;
 
@@ -19,12 +21,12 @@ import resources.InvertedIndex;
 /**
  * Servlet implementation class FirstEntry
  */
-@WebServlet("/WebSrcController")
+@WebServlet(urlPatterns = "/WebSrcController", loadOnStartup = 1)
 public class WebSrcController extends HttpServlet {
 	
 	private static final long serialVersionUID = 1L;
 	
-	private static final String CRAWLER_NODES_FILE = "LuisRueda2000URL";
+	private static final String CRAWLER_NODES_FILE = "/WEB-INF/LinkedList-luis.ser";
 	
 	// Inverted Index for Web Search
 	InvertedIndex invertedIndexEngine;
@@ -41,22 +43,21 @@ public class WebSrcController extends HttpServlet {
      *  simply creates or loads some data that will be used throughout the life of the servlet
      * 
      */
+    @Override
+    @SuppressWarnings("unchecked")
     public void init() throws ServletException {
-    	
-		Collection<WebCrawlerNode> nodesSaved = null;
-		try {
-			System.out.println("### DEBUG - Servlet Initialization ###");
-			System.out.println("### DEBUG - Will try to load WebCrawler Serialized file.");
-			nodesSaved = (Collection<WebCrawlerNode>)WebCrawlerManager.loadSerializedObject(CRAWLER_NODES_FILE, "LinkedList");
-			System.out.println("### DEBUG - WebCrawler Serialized file loaded Successfully");			
-			System.out.println("### DEBUG - Will instantiate INVERTED INDEX Search Structure");
-			invertedIndexEngine = new InvertedIndex();
-			System.out.println("### DEBUG - INVERTED INDEX Search Structure Instantiated");
-			invertedIndexEngine.updatedloadData(nodesSaved);
+		try (InputStream data = getServletContext().getResourceAsStream(CRAWLER_NODES_FILE)) {
+			if (data == null) {
+				throw new ServletException("Missing bundled crawler data: " + CRAWLER_NODES_FILE);
+			}
+			try (ObjectInputStream nodes = new ObjectInputStream(data)) {
+				invertedIndexEngine = new InvertedIndex();
+				invertedIndexEngine.updatedloadData((Collection<WebCrawlerNode>) nodes.readObject());
+			}
 		} catch (ClassNotFoundException | IOException e) {
-			e.printStackTrace();
+			throw new ServletException("Could not load bundled crawler data: " + CRAWLER_NODES_FILE, e);
 		}
-    }	
+    }
 	
 	
 	
